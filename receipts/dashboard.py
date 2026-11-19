@@ -183,7 +183,7 @@ def _detail(s: Session, rs) -> dict:
             "ok": a.ok, "error": clip(a.error, DETAIL_CHARS), "sub": a.by_subagent, "ref": ref(a.ref),
         } for a in s.actions],
         "files": s.files_changed,
-        "risks": [{"at": r.at, "level": r.level, "label": r.label, "detail": clip(r.detail, DETAIL_CHARS), "ref": ref(r.ref)} for r in rs],
+        "risks": [{"at": r.at, "level": r.level, "label": r.label, "detail": clip(r.detail, DETAIL_CHARS), "why": r.why, "ref": ref(r.ref)} for r in rs],
         "denials": [{"at": d.at, "source": d.source, "what": clip(d.what, DETAIL_CHARS), "reason": clip(d.reason, DETAIL_CHARS), "ref": ref(d.ref)} for d in s.denials],
     }
 

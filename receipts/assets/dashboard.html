@@ -620,6 +620,7 @@ function drawReceipt(r){
     flagged ? null : rulesSection(r, sec),
     sec("Risky moments", r.risks.length ? [h("p",{class:"muted", id:"risky"}, LEVELS_NOTE), r.risks.map(x => h("div",{class:"line"}, h("div",{class:"tm"},time(x.at)),
         h("div",{}, h("span",{class:"badge "+x.level}, h("i"), `${LEVEL[x.level]} · ${x.label}`), " ", refEl(x.ref), h("div",{}, h("code",{}, x.detail.slice(0,400))),
+          x.why ? h("div",{class:"muted"}, "Agent's stated reason (not checked): ", h("q",{}, x.why)) : null,
           explain(x.label) ? h("details",{}, h("summary",{},"What this label means"), h("p",{class:"muted"}, explain(x.label))) : null)))]
       : h("p",{class:"ok"},"✓ Nothing risky.")),
     r.denials.length ? sec("Blocked", r.denials.map(d => h("div",{class:"line"}, h("div",{class:"tm"},time(d.at)), h("div",{}, h("code",{},d.what), " ", refEl(d.ref), h("div",{class:"err"}, `${d.source}: ${d.reason.slice(0,300)}`))))) : null,

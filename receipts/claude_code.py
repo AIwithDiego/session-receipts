@@ -14,6 +14,8 @@ from .model import Action, Denial, Prompt, Ref, Session, Tokens
 from .redact import clip
 from .window import Window, iso
 
+WHY_CHARS = 300
+
 DEFAULT_ROOT = Path.home() / ".claude" / "projects"
 
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
@@ -166,7 +168,7 @@ def _user(d, msg, at, ref, s, pending, by_subagent):
 def _action(name: str, inp: dict, at: str, ref: Ref) -> Action:
     path = inp.get("file_path") or inp.get("notebook_path") or ""
     if name == "Bash":
-        return Action(at, "command", name, str(inp.get("command", "")), ref)
+        return Action(at, "command", name, str(inp.get("command", "")), ref, why=clip(str(inp.get("description") or ""), WHY_CHARS))
     if name in EDIT_TOOLS:
         return Action(at, "edit", name, path, ref, files=[path] if path else [])
     if name == "Read":
