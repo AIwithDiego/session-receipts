@@ -229,7 +229,7 @@ receipts/
   server.py           live page on localhost:4747
   archive.py          redacted history that outlives the raw logs
   assets/             the dashboard page and the example rules
-tests/                81 tests on synthetic logs, including the leak test
+tests/                93 tests on synthetic logs, including the leak test
 scripts/demo.py       made-up sessions for the demo and the screenshots
 docs/                 how-it-works diagram, images, hosted demo, decisions
 LEARNINGS.md          the trial week: what it caught and what was noise
