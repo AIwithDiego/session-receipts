@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 · 30 Nov 2026
+
+Codex history, label explanations and Windows fixes, all from an outside contributor, @deyenonevik (#21, #22, #23, #26, #27).
+
+- Codex compresses older logs to `.jsonl.zst`, and those were skipped, so most older Codex sessions were missing. On Python 3.14 or later they are read like any other log. On older Python each one shows as a session with a note saying it was not read, so the gap is visible (#24, #26).
+- A forked Codex session keeps its own id instead of taking its parent's (#27).
+- Each risky-moment label says what it means, when it is usually fine and when to look closer, in the Risky moments card and in the receipt. A label means a command can do harm, not that harm happened (#12, part 1; #21).
+- Windows: `c:\` and `C:\` are one project, and folders under your home show as `~`-relative, whatever the case or slash (#10, item 14; #22).
+- Text says "this machine", not "this Mac" (#10, item 15; #23).
+- CI also runs on Python 3.14.
+
 ## 1.1.1 · 19 Nov 2026
 
 Follow-ups from the review of the Windows work.

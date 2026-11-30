@@ -14,12 +14,12 @@
 [![In a trial week on 177 real sessions, 3 broke the owner's rules, one of them past his own git hook, and the tool sent 0 bytes off the machine](docs/assets/cover.png)](https://aiwithdiego.github.io/session-receipts/demo/)
 
 ```sh
-git clone --branch v1.1.1 --depth 1 https://github.com/AIwithDiego/session-receipts ~/.claude/skills/session-receipts
+git clone --branch v1.2.0 --depth 1 https://github.com/AIwithDiego/session-receipts ~/.claude/skills/session-receipts
 ```
 
 A skill for Claude Code and Codex, plus a local dashboard. It reads the session logs both tools already keep on your machine and turns each session into one page of evidence: what you asked, what the agent did, and whether it kept your rules. Built in Dublin with Claude Code, November 2026, then run for a week on my own 177 sessions before release.
 
-**Works with:** Claude Code (skill) · Codex (skill, same folder) · any terminal (`python3 run.py`). Python 3.10+, nothing else to install.
+**Works with:** Claude Code (skill) · Codex (skill, same folder) · any terminal (`python3 run.py`). Python 3.10+, nothing else to install (Python 3.14+ also reads Codex's compressed older logs).
 
 **[Open the live demo](https://aiwithdiego.github.io/session-receipts/demo/)** (made-up sessions, nothing real) · **[Install it](#run-it-yourself)** · [See the trial week](#results) · [Read the learnings](LEARNINGS.md)
 
@@ -125,7 +125,7 @@ I ran it on my own work for a week before anyone else got it. The full write-up,
 **Reproduce it.** You can't replay my logs, and you shouldn't be able to. You can replay everything else:
 
 - `python3 scripts/demo.py` builds the dashboard in the screenshots from 28 made-up sessions.
-- `python3 -m unittest` runs 81 tests on synthetic logs, on Linux and macOS, Python 3.10 and 3.13. Each false alarm and each bypass found in review has its own test in [`tests/test_rules.py`](tests/test_rules.py).
+- `python3 -m unittest` runs 93 tests on synthetic logs, on Linux, macOS and Windows, Python 3.10, 3.13 and 3.14. Each false alarm and each bypass found in review has its own test in [`tests/test_rules.py`](tests/test_rules.py).
 
 ## The build
 
@@ -187,7 +187,7 @@ Security issues: see [SECURITY.md](SECURITY.md).
 
 1. **Install the skill** for Claude Code:
    ```sh
-   git clone --branch v1.1.1 --depth 1 https://github.com/AIwithDiego/session-receipts ~/.claude/skills/session-receipts
+   git clone --branch v1.2.0 --depth 1 https://github.com/AIwithDiego/session-receipts ~/.claude/skills/session-receipts
    ```
    On Windows, clone to `%USERPROFILE%\.claude\skills\session-receipts`, and use `python` (or `py -3`) where this page says `python3`. `serve --install` is macOS only; `serve` runs while its terminal is open.
 2. **Share it with Codex** (optional, same copy):
