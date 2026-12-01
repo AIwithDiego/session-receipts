@@ -48,7 +48,7 @@ PEM = "-----BEGIN RSA PRIVATE KEY-----\n" + PEM_BODY + "\n-----END RSA PRIVATE K
 # Secrets that only their surroundings reveal: NAME=value, headers, flags, URLs.
 O = {k: opaque(k) for k in (
     "export", "envfile", "envkey", "bearer", "xapikey", "cookie", "query", "urlpass",
-    "flagpw", "flagtoken", "json", "yaml", "dsn", "codexenv", "codexout", "denial", "title",
+    "flagpw", "flagtoken", "json", "yaml", "dsn", "codexenv", "codexout", "denial", "title", "why",
 )}
 
 CONTEXTUAL = [
@@ -70,6 +70,7 @@ ENV_DUMP = (
 EDIT_BODY = f'{{"client_secret": "{O["json"]}"}}\napi_key: {O["yaml"]}\n'
 
 EVERY = [*SHAPED.values(), PEM_BODY, *O.values()]
+WHY_MARK = "Remove stale build output"  # must still reach the page, so the check below is not empty
 
 
 def _claude_log() -> list[dict]:
@@ -94,6 +95,8 @@ def _claude_log() -> list[dict]:
     for c in CONTEXTUAL:
         tool("Bash", {"command": c}, f"error: {c}", error=True)
     tool("Bash", {"command": "cat .env.local"}, ENV_DUMP)
+    # The agent's one-line reason is log text too: it is shown next to a flagged command.
+    tool("Bash", {"command": "rm -rf build", "description": f"{WHY_MARK} with GH_TOKEN={O['why']} and {SHAPED['npm']}"}, "ok")
     tool("Edit", {"file_path": "/Users/demo/leaky/config.yml", "old_string": "x", "new_string": EDIT_BODY}, "ok")
     tool("Write", {"file_path": "/Users/demo/leaky/.env", "content": ENV_DUMP}, "ok")
     tool("Bash", {"command": f"GH_TOKEN={O['denial']} git push origin main"},
@@ -162,9 +165,12 @@ class Leaks(unittest.TestCase):
         dashboard.build(sessions, out)
         files = [p for p in out.rglob("*") if p.is_file()]
         self.assertTrue(any(p.suffix == ".gz" for p in files), "nothing was archived")
+        seen_why = False
         for p in files:
             text = gzip.decompress(p.read_bytes()).decode() if p.suffix == ".gz" else p.read_text(encoding="utf-8")
             self.assertClean(str(p.relative_to(out)), text)
+            seen_why = seen_why or WHY_MARK in text
+        self.assertTrue(seen_why, "the stated reason never reached the receipt, so its redaction was not tested")
 
     @unittest.skipIf(os.name == "nt", "Windows ignores POSIX file modes")
     def test_files_are_private(self):
@@ -180,6 +186,7 @@ class Leaks(unittest.TestCase):
         self.assertClean("/api/data", json.dumps(data))
         for row in data["sessions"]:
             self.assertClean(f"/api/s/{row['id']}", json.dumps(store.detail(row["id"])))
+        self.assertTrue(any(WHY_MARK in json.dumps(store.detail(r["id"])) for r in data["sessions"]))
 
     def test_read_json(self):
         buf = io.StringIO()
@@ -187,6 +194,7 @@ class Leaks(unittest.TestCase):
             cli.main(["read", "2026-11-05", "--json", "--claude-dir", str(self.claude), "--codex-dir", str(self.codex)])
         self.assertIn("leak1", buf.getvalue())
         self.assertClean("read --json", buf.getvalue())
+        self.assertIn(WHY_MARK, buf.getvalue())
 
 
     def test_every_shape_trips_the_secrets_rule(self):

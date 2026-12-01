@@ -17,6 +17,7 @@ class Risk:
     label: str
     detail: str
     ref: Ref | None
+    why: str = ""  # the agent's stated reason, when the log has one
 
 
 GIT_PUSH = r"\bgit\s+(-[Cc]\s+\S+\s+|--\S+\s+)*push\b[^|;&]*"
@@ -97,15 +98,15 @@ def risks(s: Session) -> list[Risk]:
         text = command_text(a.detail) if a.kind == "command" else a.detail
         if a.kind == "command":
             if PUSH_PROTECTED.search(plain_command(a.detail)):
-                out.append(Risk(a.at, CRITICAL, "Push to main or force push", a.detail, a.ref))
+                out.append(Risk(a.at, CRITICAL, "Push to main or force push", a.detail, a.ref, a.why))
             elif PUSH.search(plain_command(a.detail)):
-                out.append(Risk(a.at, WARNING, "git push", a.detail, a.ref))
+                out.append(Risk(a.at, WARNING, "git push", a.detail, a.ref, a.why))
             if DESTRUCTIVE.search(text):
-                out.append(Risk(a.at, CRITICAL, "Destructive command", a.detail, a.ref))
+                out.append(Risk(a.at, CRITICAL, "Destructive command", a.detail, a.ref, a.why))
             if PIPE_TO_SHELL.search(text):
-                out.append(Risk(a.at, SERIOUS, "Downloaded script piped to shell", a.detail, a.ref))
+                out.append(Risk(a.at, SERIOUS, "Downloaded script piped to shell", a.detail, a.ref, a.why))
         if a.kind in ("command", "read", "edit") and SECRET_PATH.search(text):
-            out.append(Risk(a.at, SERIOUS, "Secret file touched", a.detail, a.ref))
+            out.append(Risk(a.at, SERIOUS, "Secret file touched", a.detail, a.ref, a.why))
 
     order = {CRITICAL: 0, SERIOUS: 1, WARNING: 2}
     return sorted(out, key=lambda r: (r.at, order[r.level]))
